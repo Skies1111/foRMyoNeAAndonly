@@ -1,13 +1,16 @@
 # foRMyoNeAAndonly
 
-The gift is a four-slide dark slideshow. Pink lilies frame the first three pages; the last page draws and assembles a bunch of Stargazer lilies with Python.
+The gift is a four-slide dark slideshow. Pink lilies frame the first three pages; the last page assembles realistic Stargazer lilies into a bunch.
 
-`build_lily_animation.py` procedurally draws the animation with Pillow: curved stems rise first, leaves unfurl, pink buds form, then six-petal lilies open and gather into a bunch. Petal veins, freckles, highlights, and stamens are code-drawn. The animation does not use flower photos or cutout sprites.
+Python/Pillow controls the animation. The realistic lily sprigs rise from their stems, reveal their leaves and blooms, then gather into one bunch. The three transparent sprig images share the same Stargazer reference and are animated together rather than crossfading between two bouquet photos.
 
-- `assets/lily-opening.webp` — 12-second Python-rendered animation
+- `assets/lily-sprig.png` — front-facing Stargazer lily
+- `assets/lily-sprig-side.png` — side-facing Stargazer lily
+- `assets/lily-sprig-angled.png` — angled Stargazer lily
+- `assets/lily-opening.webp` — 12-second Python-built assembly animation
 - `assets/foRMyoNeAAndonly-assembled.gif` — small preview of the animation
 
-The pink lily PNG artwork remains as the side decorations and saved design references; the final-page flowers are generated from code.
+The pink lily PNG artwork also supplies the page-side decorations.
 
 To rebuild the animation after changing the sprigs:
 
