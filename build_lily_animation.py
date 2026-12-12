@@ -15,6 +15,7 @@ DEFAULT_OUTPUT = ASSETS / "lily-opening.webp"
 CANVAS = (512, 768)
 STEM_COLOR = (48, 112, 62, 255)
 PLAYBACK_SPEED = 1.54
+BUNDLE_TIE = (256, 650)
 
 # Each sprig is a complete, transparent botanical cutout. The upper region
 # holds its flower and buds; the lower region supplies the growing stem/leaves.
@@ -50,7 +51,7 @@ def bloom_and_stem_reveal(sprig: dict, progress: float) -> tuple[Image.Image, tu
     head = sprig["image"].crop(crop_box)
     edge_alpha = head.getchannel("A").filter(ImageFilter.GaussianBlur(5))
     head.putalpha(ImageChops.multiply(head.getchannel("A"), edge_alpha))
-    scale = 0.025 + 0.975 * opening
+    scale = 0.84 + 0.16 * opening
     resized = head.resize((max(1, round(head.width * scale)), max(1, round(head.height * scale))), Image.Resampling.LANCZOS)
     resized.putalpha(resized.getchannel("A").point(lambda value: round(value * opening)))
     center_x = round(sprig["center"][0] * width) - crop_box[0]
@@ -173,11 +174,10 @@ def draw_gathered_stems(frame: Image.Image, progress: float) -> None:
     if progress <= 0:
         return
     draw = ImageDraw.Draw(frame, "RGBA")
-    tail_end = 674 + round(82 * progress)
-    for offset in (-16, -9, -3, 4, 11, 17):
-        draw.line((256 + offset * 0.28, 674, 256 + offset * progress, tail_end), fill=STEM_COLOR, width=5)
-    if progress > 0.45:
-        draw.ellipse((246, 666, 266, 688), fill=STEM_COLOR)
+    tie_x, tie_y = BUNDLE_TIE
+    tail_end = tie_y + round((756 - tie_y) * progress)
+    for offset in (-20, -10, 0, 10, 20):
+        draw.line((tie_x + offset * 0.05, tie_y + 5, tie_x + offset * 0.90 * progress, tail_end), fill=STEM_COLOR, width=3)
 
 
 def draw_bow(frame: Image.Image, center: tuple[int, int], progress: float) -> None:
@@ -246,7 +246,7 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
             width, height = sprig["size"]
             stem_progress = smoothstep((seconds - index * 0.34) / 2.25)
             leaf_progress = smoothstep((seconds - (2.25 + index * 0.14)) / 1.75)
-            bloom_progress = smoothstep((seconds - 5.0) / 1.2)
+            bloom_progress = max(0.0, min(1.0, (seconds - 5.0) / 2.6))
             left = round(sprig["target_head"][0] - sprig["center"][0] * width)
             top = round(sprig["target_head"][1] - sprig["center"][1] * height)
             root = (left + sprig["root"][0], top + sprig["root"][1])
@@ -282,10 +282,10 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
                     composite_at(frame, context, (left, top))
 
         for root, tie_progress in bundle_roots:
-            draw_bundle_connection(frame, root, (256, 678), tie_progress)
+            draw_bundle_connection(frame, root, BUNDLE_TIE, tie_progress)
         draw_gathered_stems(frame, max((progress for _, progress in bundle_roots), default=0.0))
         bow_progress = smoothstep((seconds - 9.0) / 1.2)
-        draw_bow(frame, (256, 679), bow_progress)
+        draw_bow(frame, BUNDLE_TIE, bow_progress)
 
         frames.append(frame)
 
