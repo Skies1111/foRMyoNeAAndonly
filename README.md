@@ -1,26 +1,18 @@
 # foRMyoNeAAndonly
 
-The gift is a four-page dark slideshow. Pink lilies frame the first three pages; on the last page, five realistic Stargazer lilies gather into a neat, stationary bouquet.
+A four-page dark slideshow gift with pink Stargazer lilies framing the first three pages. The last page reveals a realistic lily bouquet: connected stems grow from one shared base, leaves and buds appear next, the pink blooms open calmly, and a bow finishes the bouquet.
 
-Python/Pillow controls the animation. In about eight seconds, the stems grow from the shared base, closed buds appear, and all five textured lily blooms unfold outward from their centers together. The flowers stay spaced in a fan so they read clearly as a bouquet. A pink bow appears at the end around the gathered stems.
-
-- `assets/lily-sprig.png` — front-facing Stargazer lily
-- `assets/lily-sprig-side.png` — side-facing Stargazer lily
-- `assets/lily-sprig-angled.png` — angled Stargazer lily
-- `assets/lily-opening.webp` — 8-second Python-built assembly animation
-- `assets/foRMyoNeAAndonly-assembled.gif` — small preview of the animation
-
-The pink lily PNG artwork also supplies the page-side decorations.
-
-The site uses the bundled Libre Caslon Text font under the SIL Open Font License. Its license is included in `assets/fonts/OFL-Libre-Caslon.txt`.
-
-To rebuild the animation after changing the sprigs:
+The final-page animation is generated in C++17 and embeds the saved transparent lily artwork. Rebuild it from the project root with:
 
 ```sh
-python3 -m pip install -r requirements.txt
-python3 build_lily_animation.py
+c++ -std=c++17 -O2 cpp_lily/lily_bloom.cpp -o /tmp/lily_bloom
+/tmp/lily_bloom assets/lily-opening.svg
 ```
 
-The flow is welcome → ready question → waiting message or bouquet reveal. Text on the first three pages can be tapped to edit; those edits are saved in that browser.
+The saved lily source artwork is in `assets/lily-sprig.png`, `assets/lily-sprig-side.png`, and `assets/lily-sprig-angled.png`. The page-side decorations use `assets/pink-lily-stem.png`.
 
-GitHub Pages deploys the site from `main` at: https://skies1111.github.io/foRMyoNeAAndonly/
+The design uses the bundled Libre Caslon Text font under the SIL Open Font License; its license is in `assets/fonts/OFL-Libre-Caslon.txt`. Text on the first three pages can be tapped to edit, with edits saved in that browser.
+
+The flow is welcome → ready question → waiting message or bouquet reveal. The C++ lily animation is used only on the last page.
+
+GitHub Pages deploys from `main` at https://skies1111.github.io/foRMyoNeAAndonly/
