@@ -18,7 +18,7 @@
     .app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:34px 22px;position:relative;isolation:isolate}
     .grain{position:fixed;inset:0;pointer-events:none;opacity:.11;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
     .shell{width:min(980px,100%);min-height:min(700px,calc(100vh - 60px));position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,6vw,64px);border:1px solid #f3aac733;border-radius:5px;background:linear-gradient(145deg,#160f18d9,#0c0a10eb 64%);box-shadow:0 24px 100px #0009,0 0 60px #e85b8f0d;overflow:hidden}
-    .floral-rail{position:absolute;z-index:0;top:50%;width:clamp(190px,27vw,320px);height:90%;object-fit:contain;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 0 17px #f1699b58);opacity:.92;transition:opacity .6s}
+    .floral-rail{position:absolute;z-index:1;top:50%;width:clamp(150px,21vw,220px);height:90%;object-fit:contain;transform:translateY(-50%);pointer-events:none;filter:drop-shadow(0 0 17px #f1699b58);opacity:.92;transition:opacity .6s}
     .floral-rail.left{left:-30px}.floral-rail.right{right:-30px;transform:translateY(-50%) scaleX(-1)}
     .no-side-lilies .floral-rail{opacity:0}
     .shell:before,.shell:after{content:'✦';position:absolute;color:#ffd9e7a8;font-size:15px;text-shadow:0 0 12px #ff91bb;animation:twinkle 3s infinite ease-in-out}.shell:before{top:22px;left:25px}.shell:after{bottom:22px;right:25px;animation-delay:1.3s}
@@ -56,14 +56,14 @@
     @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
     @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
     @keyframes starPulse{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.09);opacity:1}}
-    @media(max-width:620px){.app{padding:13px}.shell{min-height:calc(100vh - 26px);padding:26px 22px;border-radius:3px}.floral-rail{width:34%;height:76%;top:43%;opacity:.68}.floral-rail.left{left:-36px}.floral-rail.right{right:-36px}.content{padding:30px 4px}.content:before{inset:7% -18%;background:radial-gradient(ellipse at center,#100a12f5 0,#100a12e8 52%,#100a12b3 72%,transparent 86%)}.footer{margin-top:14px}.dots{position:static;transform:none;margin-left:auto;margin-right:auto}.star-button,.star-button svg{width:54px;height:54px}}
+    @media(max-width:620px){.app{padding:13px}.shell{min-height:calc(100vh - 26px);padding:26px 22px;border-radius:3px}.floral-rail{width:22%;height:70%;top:43%;opacity:.58}.floral-rail.left{left:-48px}.floral-rail.right{right:-48px}.content{padding:30px 4px}.content:before{inset:7% -18%;background:radial-gradient(ellipse at center,#100a12f5 0,#100a12e8 52%,#100a12b3 72%,transparent 86%)}.footer{margin-top:14px}.dots{position:static;transform:none;margin-left:auto;margin-right:auto}.star-button,.star-button svg{width:54px;height:54px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
   </style>
 </head>
 <body>
   <div class="grain"></div>
   <main class="app">
-    <section class="shell" id="shell" aria-label="A four page gift">
+    <section class="shell" id="shell" aria-label="A four-page gift">
       <img class="floral-rail left" src="./assets/pink-lily-stem.png" alt="Pink Stargazer lilies framing the slideshow text">
       <img class="floral-rail right" src="./assets/pink-lily-stem.png" alt="Pink Stargazer lilies framing the slideshow text">
       <div class="topline"><div class="eyebrow">A little something for you</div></div>
@@ -74,7 +74,7 @@
         <div class="content"><div class="ornament">✧ &nbsp; ✦ &nbsp; ✧</div><h1>Are you ready?</h1><p class="sub">Your surprise is waiting.</p><div class="answer-buttons"><button class="answer-button" id="yesButton"><span>✦</span>YES</button><button class="answer-button" id="noButton"><span>✧</span>NO</button></div></div>
       </section>
       <section class="page" data-page="2">
-        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1>It’s okay, I’ll wait ‘till you are ready</h1><div class="hint">Whenever you’re ready, tap the shining star</div></div>
+        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1>It’s okay, I’ll wait until you’re ready</h1><div class="hint">Whenever you’re ready, tap the shining star</div></div>
       </section>
       <section class="page" data-page="3">
         <div class="content">
