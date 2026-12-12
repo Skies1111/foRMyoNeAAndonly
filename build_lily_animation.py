@@ -19,11 +19,11 @@ PLAYBACK_SPEED = 1.18
 # Each sprig is a complete, transparent botanical cutout. The upper region
 # holds its flower and buds; the lower region supplies the growing stem/leaves.
 SPRIG_LAYOUT = [
-    {"file": "lily-sprig.png", "height": 340, "center": (0.58, 0.20), "head_cut": 0.47, "flip": False, "head": (112, 300)},
-    {"file": "lily-sprig-side.png", "height": 340, "center": (0.62, 0.34), "head_cut": 0.57, "flip": False, "head": (205, 220)},
-    {"file": "lily-sprig-angled.png", "height": 340, "center": (0.63, 0.39), "head_cut": 0.63, "flip": False, "head": (310, 220)},
-    {"file": "lily-sprig.png", "height": 340, "center": (0.58, 0.20), "head_cut": 0.47, "flip": True, "head": (400, 300)},
-    {"file": "lily-sprig-side.png", "height": 330, "center": (0.62, 0.34), "head_cut": 0.57, "flip": True, "head": (256, 355)},
+    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.20), "head_cut": 0.47, "flip": False, "head": (104, 310)},
+    {"file": "lily-sprig-side.png", "height": 370, "center": (0.62, 0.34), "head_cut": 0.57, "flip": False, "head": (202, 215)},
+    {"file": "lily-sprig-angled.png", "height": 370, "center": (0.63, 0.39), "head_cut": 0.63, "flip": False, "head": (310, 215)},
+    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.20), "head_cut": 0.47, "flip": True, "head": (408, 310)},
+    {"file": "lily-sprig-side.png", "height": 360, "center": (0.62, 0.34), "head_cut": 0.57, "flip": True, "head": (256, 355)},
 ]
 
 
@@ -138,7 +138,36 @@ def draw_bundle_connection(frame: Image.Image, start, end, progress: float) -> N
         u = 1 - t
         points.append((round(u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0]),
                        round(u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1])))
+    ImageDraw.Draw(frame, "RGBA").line(points, fill=STEM_COLOR, width=6, joint="curve")
+
+
+def draw_sprig_spine(frame: Image.Image, root, flower_join, progress: float) -> None:
+    """Bridge any cutout gaps with one continuous, gently curved stalk."""
+    if progress <= 0:
+        return
+    p0 = root
+    p3 = flower_join
+    dx, dy = p3[0] - p0[0], p3[1] - p0[1]
+    p1 = (p0[0] + dx * 0.20, p0[1] + dy * 0.34)
+    p2 = (p3[0] - dx * 0.12, p3[1] - dy * 0.28)
+    count = max(2, round(40 * progress))
+    points = []
+    for step in range(count + 1):
+        t = step / 40
+        u = 1 - t
+        points.append((round(u**3*p0[0] + 3*u**2*t*p1[0] + 3*u*t**2*p2[0] + t**3*p3[0]),
+                       round(u**3*p0[1] + 3*u**2*t*p1[1] + 3*u*t**2*p2[1] + t**3*p3[1])))
     ImageDraw.Draw(frame, "RGBA").line(points, fill=STEM_COLOR, width=5, joint="curve")
+
+
+def draw_gathered_stems(frame: Image.Image, progress: float) -> None:
+    """Make the converged stalks read as one tied bundle below the bow."""
+    if progress <= 0:
+        return
+    draw = ImageDraw.Draw(frame, "RGBA")
+    for offset in (-16, -9, -3, 4, 11, 17):
+        draw.line((256 + offset * 0.28, 674, 256 + offset, 756), fill=STEM_COLOR, width=5)
+    draw.ellipse((246, 666, 266, 688), fill=STEM_COLOR)
 
 
 def draw_bow(frame: Image.Image, center: tuple[int, int], progress: float) -> None:
@@ -199,6 +228,7 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
     for frame_index in range(frame_count):
         seconds = frame_index / fps * PLAYBACK_SPEED
         frame = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
+        bundle_roots = []
 
         # The five flower centers stay in a stationary fan-shaped bunch.
         # Stems and leaves appear first; each bloom opens in place.
@@ -210,6 +240,8 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
             left = round(sprig["target_head"][0] - sprig["center"][0] * width)
             top = round(sprig["target_head"][1] - sprig["center"][1] * height)
             root = (left + sprig["root"][0], top + sprig["root"][1])
+            flower_join = (left + round(width * sprig["center"][0]),
+                           top + round(height * sprig["head_cut"]))
 
             if stem_progress:
                 stem_mask = reveal_band(sprig["size"], height * 0.70, height, stem_progress)
@@ -217,12 +249,9 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
                 stem_layer = Image.new("RGBA", sprig["size"], STEM_COLOR)
                 stem_layer.putalpha(stem_mask)
                 composite_at(frame, stem_layer, (left, top))
+                draw_sprig_spine(frame, root, flower_join, stem_progress)
                 tie_progress = smoothstep((seconds - 2.0) / 1.0)
-                draw_bundle_connection(frame, root, (256, 680), tie_progress)
-                if tie_progress:
-                    draw = ImageDraw.Draw(frame, "RGBA")
-                    for offset in (-14, -7, 0, 7, 14):
-                        draw.line((256 + offset * 0.25, 682, 256 + offset, 756), fill=STEM_COLOR, width=4)
+                bundle_roots.append((root, tie_progress))
 
             if leaf_progress:
                 leaf_mask = reveal_band(sprig["size"], height * sprig["head_cut"], height * 0.70, leaf_progress)
@@ -233,6 +262,9 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
                 bloom_mask = ImageChops.multiply(sprig["head_alpha"], bloom_mask)
                 composite_at(frame, apply_mask(sprig["image"], bloom_mask), (left, top))
 
+        for root, tie_progress in bundle_roots:
+            draw_bundle_connection(frame, root, (256, 678), tie_progress)
+        draw_gathered_stems(frame, smoothstep((seconds - 2.0) / 1.0))
         bow_progress = smoothstep((seconds - 9.0) / 1.2)
         draw_bow(frame, (256, 679), bow_progress)
 
