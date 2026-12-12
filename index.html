@@ -9,9 +9,10 @@
   <meta property="og:description" content="A little gift made of pink Stargazer lilies, just for you.">
   <title>foRMyoNeAAndonly</title>
   <style>
-    :root{--ink:#fff4f6;--muted:#d9bfc9;--pink:#ff8fb5;--rose:#e85b8f;--deep:#09070b;--gold:#ffe3a0}
+    @font-face{font-family:"Libre Caslon Text";src:url("./assets/fonts/LibreCaslonText-variable.ttf") format("truetype");font-style:normal;font-weight:400 700;font-display:swap}
+    :root{--ink:#fff4f6;--muted:#d9bfc9;--pink:#ff8fb5;--rose:#e85b8f;--deep:#09070b;--gold:#ffe3a0;--caslon:"Libre Caslon Text","Big Caslon",Georgia,serif}
     *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;background:var(--deep);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+    html,body{margin:0;min-height:100%;background:var(--deep);color:var(--ink);font-family:var(--caslon)}
     body{min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 44%,#21121d 0,#100b12 42%,#08070a 100%)}
     button,textarea{font:inherit}
     .app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:34px 22px;position:relative;isolation:isolate}
@@ -22,8 +23,8 @@
     .no-side-lilies .floral-rail{opacity:0}
     .shell:before,.shell:after{content:'✦';position:absolute;color:#ffd9e7a8;font-size:15px;text-shadow:0 0 12px #ff91bb;animation:twinkle 3s infinite ease-in-out}.shell:before{top:22px;left:25px}.shell:after{bottom:22px;right:25px;animation-delay:1.3s}
     .topline{display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:2}
-    .eyebrow{font:10px/1.2 system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#f4b9cd}
-    .edit-toggle{border:1px solid #f2a8c344;background:#180f19b8;color:#f5c8d8;padding:9px 13px;border-radius:99px;font:11px system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;transition:.2s}
+    .eyebrow{font:10px/1.2 var(--caslon);letter-spacing:.28em;text-transform:uppercase;color:#f4b9cd}
+    .edit-toggle{border:1px solid #f2a8c344;background:#180f19b8;color:#f5c8d8;padding:9px 13px;border-radius:99px;font:11px var(--caslon);letter-spacing:.04em;cursor:pointer;transition:.2s}
     .edit-toggle:hover,.edit-toggle[aria-pressed="true"]{border-color:#ff91b5;color:white;box-shadow:0 0 18px #ff75a344}
     .content{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 10px;position:relative;z-index:2}
     .content:before{content:"";position:absolute;z-index:-1;inset:8% -7%;border-radius:50%;background:radial-gradient(ellipse at center,#100a12f5 0,#100a12e8 45%,#100a12a8 68%,transparent 82%);pointer-events:none}
@@ -33,9 +34,11 @@
     .editable{outline:none;border-radius:3px;transition:background .2s,box-shadow .2s}
     .editing .editable{background:#ffffff0a;box-shadow:0 0 0 1px #ff9db84f;padding:4px 8px;cursor:text}
     .editing .editable:focus{box-shadow:0 0 0 1px #ff9db8,0 0 18px #ff75a344}
-    .hint{height:18px;margin-top:20px;color:#b99ca8;font:11px system-ui,sans-serif;letter-spacing:.04em;opacity:.8}
+    .welcome-copy{max-width:680px;font-size:clamp(15px,1.65vw,18px);line-height:1.72;color:#f0dce3;text-wrap:pretty}
+    .welcome-copy u{text-decoration-color:#f2a3c1;text-decoration-thickness:1px;text-underline-offset:4px}
+    .hint{margin-top:20px;color:#b99ca8;font:13px var(--caslon);letter-spacing:.02em;opacity:.9}
     .answer-buttons{display:flex;justify-content:center;gap:22px;margin-top:34px}
-    .answer-button{min-width:118px;padding:15px 23px;border:1px solid #f8b7d376;border-radius:999px;background:radial-gradient(ellipse at 50% 0,#7e345477,#22101f);color:#fff1f6;font:12px system-ui,sans-serif;letter-spacing:.2em;cursor:pointer;box-shadow:0 0 24px #e55b8e20,inset 0 0 18px #f58bb119;transition:transform .2s,box-shadow .2s,border-color .2s}
+    .answer-button{min-width:118px;padding:15px 23px;border:1px solid #f8b7d376;border-radius:999px;background:radial-gradient(ellipse at 50% 0,#7e345477,#22101f);color:#fff1f6;font:12px var(--caslon);letter-spacing:.2em;cursor:pointer;box-shadow:0 0 24px #e55b8e20,inset 0 0 18px #f58bb119;transition:transform .2s,box-shadow .2s,border-color .2s}
     .answer-button span{color:#ffe2a0;text-shadow:0 0 10px #ffd36b;margin-right:7px}
     .answer-button:hover{transform:translateY(-2px);border-color:#ffd5e3;box-shadow:0 0 26px #ef76a054,inset 0 0 18px #f58bb133}
     .answer-button:focus-visible,.star-button:focus-visible{outline:2px solid #ffe3a0;outline-offset:4px}
@@ -46,16 +49,15 @@
     .dot{width:6px;height:6px;border-radius:50%;background:#6c4658;transition:.25s}.dot.active{background:#ff9fbd;box-shadow:0 0 10px #ff86ae;transform:scale(1.35)}
     .star-button{position:relative;display:grid;place-items:center;width:60px;height:60px;border:0;background:transparent;color:#fff3cd;cursor:pointer;filter:drop-shadow(0 0 11px #ffc75f9e);transition:transform .25s,filter .25s}
     .star-button svg{position:absolute;width:60px;height:60px;overflow:visible;animation:starPulse 2.4s ease-in-out infinite}
-    .star-button span{position:relative;font:10px system-ui,sans-serif;letter-spacing:.04em;color:#fff8e8;text-shadow:0 0 8px #ffdb86;white-space:nowrap}
+    .star-button span{position:relative;font:10px var(--caslon);letter-spacing:.04em;color:#fff8e8;text-shadow:0 0 8px #ffdb86;white-space:nowrap}
     .star-button:hover{transform:scale(1.13) rotate(8deg);filter:drop-shadow(0 0 19px #ffcf68)}
-    .back-button{border:0;background:none;color:#d5b8c5;cursor:pointer;font:12px system-ui,sans-serif;padding:12px 0}.back-button:hover{color:white}.back-button[hidden]{visibility:hidden}
+    .back-button{border:0;background:none;color:#d5b8c5;cursor:pointer;font:12px var(--caslon);padding:12px 0}.back-button:hover{color:white}.back-button[hidden]{visibility:hidden}
     .page{display:none;animation:rise .65s both}.page.active{display:flex;flex:1;flex-direction:column}
     .page.active .content{animation:rise .65s both}
-    .bouquet-wrap{width:min(300px,80vw);aspect-ratio:2/3;height:auto;position:relative;margin:8px auto 4px;display:grid;place-items:center;isolation:isolate}
+    .bouquet-wrap{width:min(350px,72vw);aspect-ratio:2/3;height:auto;position:relative;margin:0 auto;display:grid;place-items:center;isolation:isolate}
     .bouquet-stage{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 26px #f87da53b)}
     .bouquet-animation{z-index:2;opacity:0;transition:opacity .22s ease-out}
     .bouquet-wrap.playing .bouquet-animation{opacity:1}
-    .open-hint{font:11px system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#f5c5d6;margin-top:1px;min-height:18px}
     @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
     @keyframes twinkle{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(45deg)}}
     @keyframes starPulse{0%,100%{transform:scale(.92);opacity:.85}50%{transform:scale(1.09);opacity:1}}
@@ -71,22 +73,19 @@
       <img class="floral-rail right" src="./assets/pink-lily-stem.png" alt="Pink Stargazer lilies framing the slideshow text">
       <div class="topline"><div class="eyebrow">A little something for you</div><button class="edit-toggle" id="editToggle" aria-pressed="false">✎ &nbsp; Edit pages</button></div>
       <section class="page active" data-page="0">
-        <div class="content"><div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div><h1 class="editable" data-key="welcome-title-v2">Welcome, my dear</h1><p class="sub editable" data-key="welcome-body-v2">I made a little surprise with you in mind.</p><div class="hint">A small gift, made with love</div></div>
+        <div class="content"><div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div><h1 class="editable" data-key="welcome-title-v3">Hey, MANAR…</h1><p class="sub welcome-copy editable" data-key="welcome-body-v3"><u>Congratulations, my love. I’m so happy for you and I’m so proud of you. You’re growing and shining, and I’m sorry if it’s late. I’m sorry for the hard times you’ve gone through and I wasn’t there. You are a strong, beautiful girl, and that’s one of the many things I like about you. I’m not really into celebrating birthdays, graduations, or even weddings, but it’s not about me; it’s about you. That’s why I couldn’t just let this slide. I wanted to make something for you, hoping it would make you smile. I’m sorry if my words sound pointless at this moment. Again, congratulations.</u></p></div>
       </section>
       <section class="page" data-page="1">
         <div class="content"><div class="ornament">✧ &nbsp; ✦ &nbsp; ✧</div><h1 class="editable" data-key="ready-title-v2">Are you ready?</h1><p class="sub editable" data-key="ready-body-v2">Your surprise is waiting.</p><div class="answer-buttons"><button class="answer-button" id="yesButton"><span>✦</span>YES</button><button class="answer-button" id="noButton"><span>✧</span>NO</button></div></div>
       </section>
       <section class="page" data-page="2">
-        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1 class="editable" data-key="wait-title-v2">It’s okay, I’ll wait ‘till you are ready</h1><p class="sub editable" data-key="wait-body-v2">Take all the time you need. The lilies will be right here when you’re ready.</p><div class="hint">Whenever you’re ready, tap the shining star</div></div>
+        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1 class="editable" data-key="wait-title-v2">It’s okay, I’ll wait ‘till you are ready</h1><div class="hint">Whenever you’re ready, tap the shining star</div></div>
       </section>
       <section class="page" data-page="3">
         <div class="content">
-          <h1 class="editable" data-key="bouquet-title-v2">Who needs flowers when you can code them?</h1>
-          <p class="sub editable" data-key="bouquet-body-v2">Pink lilies coming together, one by one, just for you.</p>
           <div class="bouquet-wrap" id="bouquetWrap">
             <img class="bouquet-stage bouquet-animation" id="bouquetAnimation" alt="Realistic pink Stargazer lilies assembling into a bouquet">
           </div>
-          <div class="open-hint" id="openHint">Tap the star to bring the flowers together</div>
         </div>
       </section>
       <div class="footer"><button class="back-button" id="backButton" hidden>← &nbsp; Back</button><div class="dots" id="dots"><i class="dot active"></i><i class="dot"></i><i class="dot"></i><i class="dot"></i></div><button class="star-button" id="nextButton" aria-label="Next page"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 36.3 21.2 56 14 44.8 30 59 43.5 38.8 42.2 30 61 21.2 42.2 1 43.5 15.2 30 4 14 23.7 21.2Z" fill="#d9a53a" fill-opacity=".2" stroke="#ffe4a1" stroke-width="1.5"/><path d="m30 13 4 12 12-4-9 9 9 9-13-1-4 11-4-11-13 1 9-9-9-9 12 4Z" fill="#fff0c2" fill-opacity=".26"/></svg><span id="nextLabel">Next</span></button></div>
@@ -94,12 +93,12 @@
   </main>
   <script>
     (()=>{
-      const pages=[...document.querySelectorAll('.page')], dots=[...document.querySelectorAll('.dot')], back=document.getElementById('backButton'), next=document.getElementById('nextButton'), nextLabel=document.getElementById('nextLabel'), shell=document.getElementById('shell'), toggle=document.getElementById('editToggle'), wrap=document.getElementById('bouquetWrap'), animation=document.getElementById('bouquetAnimation'), hint=document.getElementById('openHint'), yes=document.getElementById('yesButton'), no=document.getElementById('noButton');
-      let current=0, editing=false, openingTimer=0;
+      const pages=[...document.querySelectorAll('.page')], dots=[...document.querySelectorAll('.dot')], back=document.getElementById('backButton'), next=document.getElementById('nextButton'), nextLabel=document.getElementById('nextLabel'), shell=document.getElementById('shell'), toggle=document.getElementById('editToggle'), wrap=document.getElementById('bouquetWrap'), animation=document.getElementById('bouquetAnimation'), yes=document.getElementById('yesButton'), no=document.getElementById('noButton');
+      let current=0, editing=false;
       const fields=[...document.querySelectorAll('.editable')];
       fields.forEach(el=>{const saved=localStorage.getItem('lily-gift-'+el.dataset.key);if(saved!==null)el.innerHTML=saved;el.setAttribute('contenteditable','false');el.setAttribute('role','textbox');el.setAttribute('aria-label','Editable gift message');});
-      function show(i){if(current===3&&i!==3){window.clearTimeout(openingTimer);wrap.classList.remove('playing');hint.textContent='Tap the star to bring the flowers together';}current=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,n)=>p.classList.toggle('active',n===current));dots.forEach((d,n)=>d.classList.toggle('active',n===current));back.hidden=current===0;shell.classList.toggle('no-side-lilies',current===3);shell.classList.toggle('question-active',current===1);nextLabel.textContent=current===2?'Ready':current===3?'Again':'Next';next.setAttribute('aria-label',current===2?'I am ready':current===3?'Assemble the flowers again':'Next page');}
-      function openBloom(){window.clearTimeout(openingTimer);wrap.classList.remove('playing');hint.textContent='Your flowers are getting ready';show(3);requestAnimationFrame(()=>{animation.onload=()=>{wrap.classList.add('playing');hint.textContent='The stems are rising and the lilies are joining together';openingTimer=window.setTimeout(()=>{hint.textContent='A bunch of pink lilies, just for you';},7600);};animation.onerror=()=>{hint.textContent='Your pink lilies are ready';};animation.src='./assets/lily-opening.webp?play='+Date.now();});}
+      function show(i){if(current===3&&i!==3){wrap.classList.remove('playing');}current=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,n)=>p.classList.toggle('active',n===current));dots.forEach((d,n)=>d.classList.toggle('active',n===current));back.hidden=current===0;shell.classList.toggle('no-side-lilies',current===3);shell.classList.toggle('question-active',current===1);nextLabel.textContent=current===2?'Ready':current===3?'Again':'Next';next.setAttribute('aria-label',current===2?'I am ready':current===3?'Assemble the flowers again':'Next page');}
+      function openBloom(){wrap.classList.remove('playing');show(3);requestAnimationFrame(()=>{animation.onload=()=>wrap.classList.add('playing');animation.onerror=()=>{};animation.src='./assets/lily-opening.webp?play='+Date.now();});}
       yes.addEventListener('click',openBloom);
       no.addEventListener('click',()=>show(2));
       next.addEventListener('click',()=>{if(current===0){show(1);return}if(current===2){openBloom();return}if(current===3){openBloom();}});

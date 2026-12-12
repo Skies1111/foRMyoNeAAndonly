@@ -12,6 +12,8 @@ Python/Pillow controls the animation. In about eight seconds, the stems grow fro
 
 The pink lily PNG artwork also supplies the page-side decorations.
 
+The site uses the bundled Libre Caslon Text font under the SIL Open Font License. Its license is included in `assets/fonts/OFL-Libre-Caslon.txt`.
+
 To rebuild the animation after changing the sprigs:
 
 ```sh
