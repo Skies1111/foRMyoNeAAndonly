@@ -29,6 +29,8 @@
     .ornament{color:#f29cbb;letter-spacing:.55em;font-size:13px;margin-bottom:22px;text-shadow:0 0 18px #ff83ad}
     h1{font-size:clamp(38px,7vw,72px);font-weight:400;line-height:1.05;letter-spacing:-.035em;margin:0 auto 19px;max-width:720px;text-wrap:balance;text-shadow:0 3px 35px #fa7da42c}
     .sub{color:#e5cbd4;font-size:clamp(16px,2vw,20px);line-height:1.65;max-width:530px;margin:0 auto;white-space:pre-wrap}
+    .editable{outline:none;border-radius:3px;transition:background .2s,box-shadow .2s}
+    .editable:focus{background:#ffffff0a;box-shadow:0 0 0 1px #ff9db84f;padding:4px 8px}
     .welcome-copy{max-width:600px;font-size:clamp(15px,1.65vw,18px);line-height:1.72;color:#f0dce3;text-wrap:pretty}
     .welcome-copy u{text-decoration-color:#f2a3c1;text-decoration-thickness:1px;text-underline-offset:4px}
     .hint{margin-top:20px;color:#b99ca8;font:13px var(--caslon);letter-spacing:.02em;opacity:.9}
@@ -68,13 +70,13 @@
       <img class="floral-rail right" src="./assets/pink-lily-stem.png" alt="Pink Stargazer lilies framing the slideshow text">
       <div class="topline"><div class="eyebrow">A little something for you</div></div>
       <section class="page active" data-page="0">
-        <div class="content"><div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div><h1>Hey, MANAR…</h1><p class="sub welcome-copy"><u>Congratulations, my love. I’m so happy for you, and I’m so proud of you. You’re growing and shining. I’m sorry if it’s late, and I’m sorry for the hard times you’ve gone through when I wasn’t there. You are a strong, beautiful girl, and that’s one of the many things I like about you. I’m not really into celebrating birthdays, graduations, or even weddings, but it’s not about me; it’s about you. That’s why I couldn’t just let this slide. I wanted to make something for you, hoping it would make you smile. I’m sorry if my words sound pointless at this moment. Again, congratulations.</u></p></div>
+        <div class="content"><div class="ornament">✦ &nbsp; ✧ &nbsp; ✦</div><h1 class="editable" data-key="welcome-title-v4">Hey, MANAR…</h1><p class="sub welcome-copy editable" data-key="welcome-body-v4"><u>Congratulations, my love. I’m so happy for you, and I’m so proud of you. You’re growing and shining. I’m sorry if it’s late, and I’m sorry for the hard times you’ve gone through when I wasn’t there. You are a strong, beautiful girl, and that’s one of the many things I like about you. I’m not really into celebrating birthdays, graduations, or even weddings, but it’s not about me; it’s about you. That’s why I couldn’t just let this slide. I wanted to make something for you, hoping it would make you smile. I’m sorry if my words sound pointless at this moment. Again, congratulations.</u></p></div>
       </section>
       <section class="page" data-page="1">
-        <div class="content"><div class="ornament">✧ &nbsp; ✦ &nbsp; ✧</div><h1>Are you ready?</h1><p class="sub">Your surprise is waiting.</p><div class="answer-buttons"><button class="answer-button" id="yesButton"><span>✦</span>YES</button><button class="answer-button" id="noButton"><span>✧</span>NO</button></div></div>
+        <div class="content"><div class="ornament">✧ &nbsp; ✦ &nbsp; ✧</div><h1 class="editable" data-key="ready-title-v3">Are you ready?</h1><p class="sub editable" data-key="ready-body-v3">Your surprise is waiting.</p><div class="answer-buttons"><button class="answer-button" id="yesButton"><span>✦</span>YES</button><button class="answer-button" id="noButton"><span>✧</span>NO</button></div></div>
       </section>
       <section class="page" data-page="2">
-        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1>It’s okay, I’ll wait until you’re ready</h1><div class="hint">Whenever you’re ready, tap the shining star</div></div>
+        <div class="content"><div class="ornament">♡ &nbsp; ✧ &nbsp; ♡</div><h1 class="editable" data-key="wait-title-v3">It’s okay, I’ll wait until you’re ready</h1><div class="hint editable" data-key="wait-hint-v3">Whenever you’re ready, tap the shining star</div></div>
       </section>
       <section class="page" data-page="3">
         <div class="content">
@@ -90,6 +92,8 @@
     (()=>{
       const pages=[...document.querySelectorAll('.page')], dots=[...document.querySelectorAll('.dot')], back=document.getElementById('backButton'), next=document.getElementById('nextButton'), nextLabel=document.getElementById('nextLabel'), shell=document.getElementById('shell'), wrap=document.getElementById('bouquetWrap'), animation=document.getElementById('bouquetAnimation'), yes=document.getElementById('yesButton'), no=document.getElementById('noButton');
       let current=0;
+      const fields=[...document.querySelectorAll('.editable')];
+      fields.forEach(el=>{const key='lily-gift-'+el.dataset.key,saved=localStorage.getItem(key);if(saved!==null)el.innerHTML=saved;el.contentEditable='true';el.setAttribute('role','textbox');el.setAttribute('aria-label','Tap to edit this message');el.title='Tap to edit';el.spellcheck=true;el.addEventListener('input',()=>localStorage.setItem(key,el.innerHTML));});
       function show(i){if(current===3&&i!==3){wrap.classList.remove('playing');}current=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,n)=>p.classList.toggle('active',n===current));dots.forEach((d,n)=>d.classList.toggle('active',n===current));back.hidden=current===0;shell.classList.toggle('no-side-lilies',current===3);shell.classList.toggle('question-active',current===1);nextLabel.textContent=current===2?'Ready':current===3?'Again':'Next';next.setAttribute('aria-label',current===2?'I am ready':current===3?'Assemble the flowers again':'Next page');}
       function openBloom(){wrap.classList.remove('playing');show(3);requestAnimationFrame(()=>{animation.onload=()=>wrap.classList.add('playing');animation.onerror=()=>{};animation.src='./assets/lily-opening.webp?play='+Date.now();});}
       yes.addEventListener('click',openBloom);

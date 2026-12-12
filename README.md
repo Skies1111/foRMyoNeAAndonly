@@ -21,6 +21,6 @@ python3 -m pip install -r requirements.txt
 python3 build_lily_animation.py
 ```
 
-The flow is welcome → ready question → waiting message or bouquet reveal.
+The flow is welcome → ready question → waiting message or bouquet reveal. Text on the first three pages can be tapped to edit; those edits are saved in that browser.
 
 GitHub Pages deploys the site from `main` at: https://skies1111.github.io/foRMyoNeAAndonly/
