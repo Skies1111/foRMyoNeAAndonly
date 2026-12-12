@@ -17,11 +17,11 @@ CANVAS = (512, 768)
 # Each sprig is a complete, transparent botanical cutout. The upper region
 # holds its flower and buds; the lower region supplies the growing stem/leaves.
 SPRIG_LAYOUT = [
-    {"file": "lily-sprig.png", "height": 520, "center": (0.58, 0.20), "head_cut": 0.47, "flip": False, "start_x": 96, "end_x": 208},
-    {"file": "lily-sprig-side.png", "height": 555, "center": (0.62, 0.34), "head_cut": 0.57, "flip": False, "start_x": 178, "end_x": 232},
-    {"file": "lily-sprig-angled.png", "height": 540, "center": (0.63, 0.39), "head_cut": 0.63, "flip": False, "start_x": 256, "end_x": 256},
-    {"file": "lily-sprig.png", "height": 485, "center": (0.58, 0.20), "head_cut": 0.47, "flip": True, "start_x": 336, "end_x": 281},
-    {"file": "lily-sprig-side.png", "height": 505, "center": (0.62, 0.34), "head_cut": 0.57, "flip": True, "start_x": 416, "end_x": 304},
+    {"file": "lily-sprig.png", "height": 420, "center": (0.58, 0.20), "head_cut": 0.47, "flip": False, "head": (125, 280)},
+    {"file": "lily-sprig-side.png", "height": 440, "center": (0.62, 0.34), "head_cut": 0.57, "flip": False, "head": (225, 205)},
+    {"file": "lily-sprig-angled.png", "height": 420, "center": (0.63, 0.39), "head_cut": 0.63, "flip": False, "head": (365, 280)},
+    {"file": "lily-sprig.png", "height": 400, "center": (0.58, 0.20), "head_cut": 0.47, "flip": True, "head": (190, 380)},
+    {"file": "lily-sprig-side.png", "height": 410, "center": (0.62, 0.34), "head_cut": 0.57, "flip": True, "head": (330, 365)},
 ]
 
 
@@ -103,6 +103,7 @@ def prepare_sprig(spec: dict) -> dict:
         "leaf_alpha": ImageChops.multiply(alpha, leaf_region),
         "head_alpha": ImageChops.multiply(alpha, head_region),
         "center": center,
+        "target_head": spec["head"],
         "root": (round(width * 0.50), height - 2),
         "size": image.size,
     }
@@ -118,6 +119,26 @@ def composite_at(canvas: Image.Image, layer: Image.Image, position: tuple[int, i
         return
     crop = layer.crop((left - x, top - y, right - x, bottom - y))
     canvas.alpha_composite(crop, (left, top))
+
+
+def draw_bundle_connection(frame: Image.Image, start, end, progress: float) -> None:
+    """Extend each photographed stem into the fixed bouquet base."""
+    if progress <= 0:
+        return
+    p0 = start
+    p1 = (start[0] + (end[0] - start[0]) * 0.18, start[1] + 25)
+    p2 = (end[0] + (start[0] - end[0]) * 0.12, end[1] - 16)
+    p3 = end
+    count = max(2, round(36 * progress))
+    points = []
+    for step in range(count + 1):
+        t = step / 36
+        u = 1 - t
+        points.append((round(u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0]),
+                       round(u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1])))
+    draw = ImageDraw.Draw(frame, "RGBA")
+    draw.line(points, fill=(30, 76, 43, 235), width=5, joint="curve")
+    draw.line([(x - 1, y) for x, y in points], fill=(120, 157, 76, 200), width=2, joint="curve")
 
 
 def apply_mask(image: Image.Image, mask: Image.Image) -> Image.Image:
@@ -141,23 +162,22 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
         seconds = frame_index / fps
         frame = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
 
-        # Five individual stems rise first, spaced across the black screen.
-        # Leaves follow, then each realistic bloom opens as its sprig joins the bunch.
+        # The five flower centers stay in a stationary fan-shaped bunch.
+        # Stems and leaves appear first; each bloom opens in place.
         for index, sprig in enumerate(sprigs):
             width, height = sprig["size"]
             stem_progress = smoothstep((seconds - index * 0.34) / 2.25)
-            leaf_progress = smoothstep((seconds - (2.35 + index * 0.18)) / 1.8)
+            leaf_progress = smoothstep((seconds - (2.25 + index * 0.14)) / 1.75)
             bloom_progress = smoothstep((seconds - (4.7 + index * 0.58)) / 1.6)
-            gather_progress = smoothstep((seconds - (4.0 + index * 0.16)) / 2.6)
-
-            root_x = round(sprig["start_x"] + (sprig["end_x"] - sprig["start_x"]) * gather_progress)
-            root_y = round(716 + (index % 2) * 9 - gather_progress * 14)
-            left = root_x - sprig["root"][0]
-            top = root_y - sprig["root"][1]
+            left = round(sprig["target_head"][0] - sprig["center"][0] * width)
+            top = round(sprig["target_head"][1] - sprig["center"][1] * height)
+            root = (left + sprig["root"][0], top + sprig["root"][1])
 
             if stem_progress:
                 stem_mask = reveal_band(sprig["size"], height * 0.70, height, stem_progress)
                 composite_at(frame, apply_mask(sprig["image"], ImageChops.multiply(sprig["stem_alpha"], stem_mask)), (left, top))
+                tie_progress = smoothstep((seconds - (2.0 + index * 0.08)) / 1.0)
+                draw_bundle_connection(frame, root, (256, 716), tie_progress)
 
             if leaf_progress:
                 leaf_mask = reveal_band(sprig["size"], height * sprig["head_cut"], height * 0.70, leaf_progress)
@@ -183,7 +203,7 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
         lossless=False,
         minimize_size=True,
     )
-    print(f"Built {output.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, {CANVAS[0]}×{CANVAS[1]}).")
+    print(f"Built {output.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, stationary blooms, {CANVAS[0]}×{CANVAS[1]}).")
 
 
 def main() -> None:

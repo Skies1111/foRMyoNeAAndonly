@@ -2,7 +2,7 @@
 
 The gift is a four-slide dark slideshow. Pink lilies frame the first three pages; the last page assembles realistic Stargazer lilies into a bunch.
 
-Python/Pillow controls the animation. The realistic lily sprigs rise from their stems, reveal their leaves and blooms, then gather into one bunch. The three transparent sprig images share the same Stargazer reference and are animated together rather than crossfading between two bouquet photos.
+Python/Pillow controls the animation. The realistic lily sprigs reveal their stems and leaves, then bloom in a stationary, fan-shaped bouquet. Their flower centers stay spaced so each lily remains visible, and the stems meet at one base.
 
 - `assets/lily-sprig.png` — front-facing Stargazer lily
 - `assets/lily-sprig-side.png` — side-facing Stargazer lily
