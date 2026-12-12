@@ -9,7 +9,7 @@ c++ -std=c++17 -O2 cpp_lily/lily_bloom.cpp -o /tmp/lily_bloom
 /tmp/lily_bloom assets/lily-opening.svg
 ```
 
-The saved lily source artwork is in `assets/lily-sprig.png`, `assets/lily-sprig-side.png`, and `assets/lily-sprig-angled.png`. The page-side decorations use `assets/pink-lily-stem.png`.
+The saved lily source artwork is in `assets/lily-sprig.png`, `assets/lily-sprig-side.png`, and `assets/lily-sprig-angled.png`. Compressed WebP copies keep the animated page lightweight. The page-side decorations use `assets/pink-lily-stem.png`.
 
 The design uses the bundled Libre Caslon Text font under the SIL Open Font License; its license is in `assets/fonts/OFL-Libre-Caslon.txt`. Text on the first three pages can be tapped to edit, with edits saved in that browser.
 

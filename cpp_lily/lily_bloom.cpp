@@ -23,9 +23,9 @@ struct Flower {
 };
 
 const std::array<Art, 3> arts{{
-    {"lily-sprig.png", 70, 87, 853, 1431},
-    {"lily-sprig-side.png", 29, 14, 953, 1512},
-    {"lily-sprig-angled.png", 21, 14, 966, 1508},
+    {"lily-sprig-animation.webp", 70, 87, 853, 1431},
+    {"lily-sprig-side-animation.webp", 29, 14, 953, 1512},
+    {"lily-sprig-angled-animation.webp", 21, 14, 966, 1508},
 }};
 
 // Positions make a clear, quiet fan. Every drawn stalk meets the same tie.
@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
 </style>
 )SVG";
         for (std::size_t i=0; i<arts.size(); ++i)
-            out << "<image id=\"art" << i << "\" width=\"1024\" height=\"1536\" href=\"data:image/png;base64," << encoded[i] << "\"/>\n";
+            out << "<image id=\"art" << i << "\" width=\"1024\" height=\"1536\" href=\"data:image/webp;base64," << encoded[i] << "\"/>\n";
         for (int i=0; i<static_cast<int>(flowers.size()); ++i) emitClip(out, flowers[i], i);
         out << "</defs>\n";
 
