@@ -14,6 +14,7 @@ ASSETS = ROOT / "assets"
 DEFAULT_OUTPUT = ASSETS / "lily-opening.webp"
 CANVAS = (512, 768)
 STEM_COLOR = (48, 112, 62, 255)
+PLAYBACK_SPEED = 1.18
 
 # Each sprig is a complete, transparent botanical cutout. The upper region
 # holds its flower and buds; the lower region supplies the growing stem/leaves.
@@ -190,13 +191,13 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
         raise FileNotFoundError(f"Missing lily sprig art: {', '.join(missing)}")
 
     sprigs = [prepare_sprig(spec) for spec in SPRIG_LAYOUT]
-    total_seconds = 12.0
+    total_seconds = 12.0 / PLAYBACK_SPEED
     frame_count = round(total_seconds * fps)
     frame_duration = round(1000 / fps)
     frames: list[Image.Image] = []
 
     for frame_index in range(frame_count):
-        seconds = frame_index / fps
+        seconds = frame_index / fps * PLAYBACK_SPEED
         frame = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
 
         # The five flower centers stay in a stationary fan-shaped bunch.
@@ -250,7 +251,7 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
         lossless=False,
         minimize_size=True,
     )
-    print(f"Built {output.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, stationary blooms and finish bow, {CANVAS[0]}×{CANVAS[1]}).")
+    print(f"Built {output.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, {PLAYBACK_SPEED:.0%} playback speed, stationary blooms and finish bow, {CANVAS[0]}×{CANVAS[1]}).")
 
 
 def main() -> None:

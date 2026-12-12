@@ -7,7 +7,7 @@ Python/Pillow controls the animation. The stems draw in one solid green, leaves 
 - `assets/lily-sprig.png` — front-facing Stargazer lily
 - `assets/lily-sprig-side.png` — side-facing Stargazer lily
 - `assets/lily-sprig-angled.png` — angled Stargazer lily
-- `assets/lily-opening.webp` — 12-second Python-built assembly animation
+- `assets/lily-opening.webp` — 10-second Python-built assembly animation
 - `assets/foRMyoNeAAndonly-assembled.gif` — small preview of the animation
 
 The pink lily PNG artwork also supplies the page-side decorations.
