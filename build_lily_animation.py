@@ -14,16 +14,16 @@ ASSETS = ROOT / "assets"
 DEFAULT_OUTPUT = ASSETS / "lily-opening.webp"
 CANVAS = (512, 768)
 STEM_COLOR = (48, 112, 62, 255)
-PLAYBACK_SPEED = 1.18
+PLAYBACK_SPEED = 1.54
 
 # Each sprig is a complete, transparent botanical cutout. The upper region
 # holds its flower and buds; the lower region supplies the growing stem/leaves.
 SPRIG_LAYOUT = [
-    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.20), "head_cut": 0.47, "flip": False, "head": (104, 310)},
-    {"file": "lily-sprig-side.png", "height": 370, "center": (0.62, 0.34), "head_cut": 0.57, "flip": False, "head": (202, 215)},
-    {"file": "lily-sprig-angled.png", "height": 370, "center": (0.63, 0.39), "head_cut": 0.63, "flip": False, "head": (310, 215)},
-    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.20), "head_cut": 0.47, "flip": True, "head": (408, 310)},
-    {"file": "lily-sprig-side.png", "height": 360, "center": (0.62, 0.34), "head_cut": 0.57, "flip": True, "head": (256, 355)},
+    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.30), "bloom_box": (0.14, 0.00, 0.96, 0.60), "head_cut": 0.47, "flip": False, "head": (104, 310)},
+    {"file": "lily-sprig-side.png", "height": 370, "center": (0.60, 0.44), "bloom_box": (0.08, 0.07, 1.00, 0.78), "head_cut": 0.57, "flip": False, "head": (202, 225)},
+    {"file": "lily-sprig-angled.png", "height": 370, "center": (0.52, 0.60), "bloom_box": (0.08, 0.20, 1.00, 0.92), "head_cut": 0.63, "flip": False, "head": (318, 220)},
+    {"file": "lily-sprig.png", "height": 370, "center": (0.58, 0.30), "bloom_box": (0.14, 0.00, 0.96, 0.60), "head_cut": 0.47, "flip": True, "head": (408, 310)},
+    {"file": "lily-sprig-side.png", "height": 360, "center": (0.60, 0.44), "bloom_box": (0.08, 0.07, 1.00, 0.78), "head_cut": 0.57, "flip": True, "head": (256, 355)},
 ]
 
 
@@ -41,33 +41,37 @@ def reveal_band(size: tuple[int, int], upper: float, lower: float, progress: flo
     return mask.filter(ImageFilter.GaussianBlur(1.4))
 
 
-def expanding_bloom(size: tuple[int, int], center: tuple[float, float], progress: float) -> Image.Image:
-    """A soft petal reveal that expands from one flower's center."""
-    width, height = size
-    mask = Image.new("L", size, 0)
-    cx, cy = round(center[0] * width), round(center[1] * height)
-    rx, ry = width * 0.48 * progress, height * 0.43 * progress
-    if rx <= 0 or ry <= 0:
-        return mask
-    ImageDraw.Draw(mask).ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=255)
-    if progress >= 0.98:
-        ImageDraw.Draw(mask).rectangle((0, 0, width, round(height * 0.66)), fill=255)
-    return mask.filter(ImageFilter.GaussianBlur(max(1, round(min(rx, ry) * 0.035))))
-
-
-def bloom_and_stem_reveal(sprig: dict, progress: float) -> Image.Image:
-    """Reveal the upper stem into the flower as its petals open."""
+def bloom_and_stem_reveal(sprig: dict, progress: float) -> tuple[Image.Image, tuple[int, int]]:
+    """Unfurl the photographic lily head from a narrow closed-bud shape."""
     width, height = sprig["size"]
-    center = sprig["center"]
-    mask = expanding_bloom(sprig["size"], center, progress)
-    cx, cy = round(center[0] * width), round(center[1] * height)
-    stem_end = round(cy + (height * sprig["head_cut"] - cy) * progress)
-    connector = Image.new("L", sprig["size"], 0)
-    ImageDraw.Draw(connector).line(
-        (cx, cy, cx, stem_end), fill=255, width=max(3, round(width * 0.055))
-    )
-    connector = connector.filter(ImageFilter.GaussianBlur(1.4))
-    return ImageChops.lighter(mask, connector)
+    opening = smoothstep(progress)
+    box = sprig["bloom_box"]
+    crop_box = (round(box[0] * width), round(box[1] * height), round(box[2] * width), round(box[3] * height))
+    head = sprig["image"].crop(crop_box)
+    edge_alpha = head.getchannel("A").filter(ImageFilter.GaussianBlur(5))
+    head.putalpha(ImageChops.multiply(head.getchannel("A"), edge_alpha))
+    scale = 0.025 + 0.975 * opening
+    resized = head.resize((max(1, round(head.width * scale)), max(1, round(head.height * scale))), Image.Resampling.LANCZOS)
+    resized.putalpha(resized.getchannel("A").point(lambda value: round(value * opening)))
+    center_x = round(sprig["center"][0] * width) - crop_box[0]
+    center_y = round(sprig["center"][1] * height) - crop_box[1]
+    anchor = (round(center_x * scale), round(center_y * scale))
+    return resized, anchor
+
+
+def draw_closed_bud(frame: Image.Image, tip: tuple[int, int], progress: float) -> None:
+    """Draw a small lily bud at the end of each newly grown stalk."""
+    if progress <= 0:
+        return
+    x, y = tip
+    fade = round(255 * progress)
+    draw = ImageDraw.Draw(frame, "RGBA")
+    draw.line((x, y + 5, x, y + 16), fill=STEM_COLOR, width=3)
+    draw.polygon(((x, y - 23), (x + 8, y - 12), (x + 6, y + 1), (x, y + 6), (x - 6, y + 1), (x - 8, y - 12)),
+                 fill=(195, 65, 111, fade), outline=(255, 187, 211, fade))
+    draw.line((x, y - 17, x, y - 1), fill=(255, 196, 217, fade), width=2)
+    draw.polygon(((x - 6, y + 2), (x - 2, y - 5), (x, y + 5), (x + 2, y - 5), (x + 6, y + 2)),
+                 fill=STEM_COLOR)
 
 
 def prepare_sprig(spec: dict) -> dict:
@@ -85,8 +89,10 @@ def prepare_sprig(spec: dict) -> dict:
     if spec["flip"]:
         image = ImageOps.mirror(image)
         center = (1 - spec["center"][0], spec["center"][1])
+        box = (1 - spec["bloom_box"][2], spec["bloom_box"][1], 1 - spec["bloom_box"][0], spec["bloom_box"][3])
     else:
         center = spec["center"]
+        box = spec["bloom_box"]
 
     width, height = image.size
     head_cut = spec["head_cut"]
@@ -105,6 +111,7 @@ def prepare_sprig(spec: dict) -> dict:
         "leaf_alpha": ImageChops.multiply(alpha, leaf_region),
         "head_alpha": ImageChops.multiply(alpha, head_region),
         "center": center,
+        "bloom_box": box,
         "target_head": spec["head"],
         "root": (round(width * 0.50), height - 2),
         "size": image.size,
@@ -127,10 +134,11 @@ def draw_bundle_connection(frame: Image.Image, start, end, progress: float) -> N
     """Extend each photographed stem into the fixed bouquet base."""
     if progress <= 0:
         return
-    p0 = start
-    p1 = (start[0] + (end[0] - start[0]) * 0.18, start[1] + 25)
-    p2 = (end[0] + (start[0] - end[0]) * 0.12, end[1] - 16)
-    p3 = end
+    # Draw outward from the shared bundle tie toward each flower stem.
+    p0 = end
+    p1 = (end[0] + (start[0] - end[0]) * 0.12, end[1] - 16)
+    p2 = (start[0] + (end[0] - start[0]) * 0.18, start[1] + 25)
+    p3 = start
     count = max(2, round(36 * progress))
     points = []
     for step in range(count + 1):
@@ -165,9 +173,11 @@ def draw_gathered_stems(frame: Image.Image, progress: float) -> None:
     if progress <= 0:
         return
     draw = ImageDraw.Draw(frame, "RGBA")
+    tail_end = 674 + round(82 * progress)
     for offset in (-16, -9, -3, 4, 11, 17):
-        draw.line((256 + offset * 0.28, 674, 256 + offset, 756), fill=STEM_COLOR, width=5)
-    draw.ellipse((246, 666, 266, 688), fill=STEM_COLOR)
+        draw.line((256 + offset * 0.28, 674, 256 + offset * progress, tail_end), fill=STEM_COLOR, width=5)
+    if progress > 0.45:
+        draw.ellipse((246, 666, 266, 688), fill=STEM_COLOR)
 
 
 def draw_bow(frame: Image.Image, center: tuple[int, int], progress: float) -> None:
@@ -236,7 +246,7 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
             width, height = sprig["size"]
             stem_progress = smoothstep((seconds - index * 0.34) / 2.25)
             leaf_progress = smoothstep((seconds - (2.25 + index * 0.14)) / 1.75)
-            bloom_progress = smoothstep((seconds - 5.0) / 1.9)
+            bloom_progress = smoothstep((seconds - 5.0) / 1.2)
             left = round(sprig["target_head"][0] - sprig["center"][0] * width)
             top = round(sprig["target_head"][1] - sprig["center"][1] * height)
             root = (left + sprig["root"][0], top + sprig["root"][1])
@@ -250,21 +260,30 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
                 stem_layer.putalpha(stem_mask)
                 composite_at(frame, stem_layer, (left, top))
                 draw_sprig_spine(frame, root, flower_join, stem_progress)
-                tie_progress = smoothstep((seconds - 2.0) / 1.0)
-                bundle_roots.append((root, tie_progress))
+                bud_progress = smoothstep((seconds - 2.1) / 0.8) * (1.0 - bloom_progress)
+                draw_closed_bud(frame, flower_join, bud_progress)
+                bundle_roots.append((root, stem_progress))
 
             if leaf_progress:
                 leaf_mask = reveal_band(sprig["size"], height * sprig["head_cut"], height * 0.70, leaf_progress)
                 composite_at(frame, apply_mask(sprig["image"], ImageChops.multiply(sprig["leaf_alpha"], leaf_mask)), (left, top))
 
             if bloom_progress:
-                bloom_mask = bloom_and_stem_reveal(sprig, bloom_progress)
-                bloom_mask = ImageChops.multiply(sprig["head_alpha"], bloom_mask)
-                composite_at(frame, apply_mask(sprig["image"], bloom_mask), (left, top))
+                head_layer, anchor = bloom_and_stem_reveal(sprig, bloom_progress)
+                flower_x = left + round(width * sprig["center"][0])
+                flower_y = top + round(height * sprig["center"][1])
+                bloom_left = flower_x - anchor[0]
+                bloom_top = flower_y - anchor[1]
+                composite_at(frame, head_layer, (bloom_left, bloom_top))
+                context_progress = smoothstep((bloom_progress - 0.88) / 0.12)
+                if context_progress:
+                    context = apply_mask(sprig["image"], sprig["head_alpha"])
+                    context.putalpha(context.getchannel("A").point(lambda value: round(value * context_progress)))
+                    composite_at(frame, context, (left, top))
 
         for root, tie_progress in bundle_roots:
             draw_bundle_connection(frame, root, (256, 678), tie_progress)
-        draw_gathered_stems(frame, smoothstep((seconds - 2.0) / 1.0))
+        draw_gathered_stems(frame, max((progress for _, progress in bundle_roots), default=0.0))
         bow_progress = smoothstep((seconds - 9.0) / 1.2)
         draw_bow(frame, (256, 679), bow_progress)
 
@@ -283,7 +302,19 @@ def build_animation(output: Path, fps: int = 12, quality: int = 88) -> None:
         lossless=False,
         minimize_size=True,
     )
-    print(f"Built {output.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, {PLAYBACK_SPEED:.0%} playback speed, stationary blooms and finish bow, {CANVAS[0]}×{CANVAS[1]}).")
+    preview_frames = [frame.resize((240, 360), Image.Resampling.LANCZOS) for frame in frames]
+    preview = ASSETS / "foRMyoNeAAndonly-assembled.gif"
+    preview_frames[0].save(
+        preview,
+        format="GIF",
+        save_all=True,
+        append_images=preview_frames[1:],
+        duration=frame_duration,
+        loop=0,
+        optimize=False,
+        disposal=2,
+    )
+    print(f"Built {output.relative_to(ROOT)} and {preview.relative_to(ROOT)} ({len(frames)} frames, {total_seconds:.1f}s, matching the reference pacing).")
 
 
 def main() -> None:
