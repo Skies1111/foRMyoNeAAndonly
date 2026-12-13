@@ -81,7 +81,7 @@
       <section class="page" data-page="3">
         <div class="content">
           <div class="bouquet-wrap" id="bouquetWrap">
-            <object class="bouquet-stage bouquet-animation" id="bouquetAnimation" type="image/svg+xml" aria-label="Realistic pink Stargazer lilies assembling into a bouquet"></object>
+            <img class="bouquet-stage bouquet-animation" id="bouquetAnimation" alt="Realistic pink Stargazer lilies assembling into a bouquet">
           </div>
         </div>
       </section>
@@ -95,7 +95,7 @@
       const fields=[...document.querySelectorAll('.editable')];
       fields.forEach(el=>{const key='lily-gift-'+el.dataset.key,saved=localStorage.getItem(key);if(saved!==null)el.innerHTML=saved;el.contentEditable='true';el.setAttribute('role','textbox');el.setAttribute('aria-label','Tap to edit this message');el.title='Tap to edit';el.spellcheck=true;el.addEventListener('input',()=>localStorage.setItem(key,el.innerHTML));});
       function show(i){if(current===3&&i!==3){wrap.classList.remove('playing');}current=Math.max(0,Math.min(pages.length-1,i));pages.forEach((p,n)=>p.classList.toggle('active',n===current));dots.forEach((d,n)=>d.classList.toggle('active',n===current));back.hidden=current===0;shell.classList.toggle('no-side-lilies',current===3);shell.classList.toggle('question-active',current===1);nextLabel.textContent=current===2?'Ready':current===3?'Again':'Next';next.setAttribute('aria-label',current===2?'I am ready':current===3?'Assemble the flowers again':'Next page');}
-      function openBloom(){wrap.classList.remove('playing');show(3);requestAnimationFrame(()=>{animation.onload=()=>{const svg=animation.contentDocument?.documentElement;if(svg){svg.pauseAnimations();svg.setCurrentTime(0);animation.contentDocument.getAnimations().forEach(a=>{a.cancel();a.play();});svg.unpauseAnimations();}wrap.classList.add('playing');};animation.onerror=()=>{};animation.data='./assets/lily-opening.svg?play='+Date.now();});}
+      function openBloom(){wrap.classList.remove('playing');show(3);requestAnimationFrame(()=>{animation.onload=()=>wrap.classList.add('playing');animation.onerror=()=>{};animation.src='./assets/lily-opening.svg?play='+Date.now();});}
       yes.addEventListener('click',openBloom);
       no.addEventListener('click',()=>show(2));
       next.addEventListener('click',()=>{if(current===0){show(1);return}if(current===2){openBloom();return}if(current===3){openBloom();}});
